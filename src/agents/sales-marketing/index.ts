@@ -35,6 +35,11 @@ import {
 } from "./skills/analysis.js";
 import { schedulerSkill } from "./skills/scheduler.js";
 import { documentationSkill } from "./skills/documentation.js";
+import {
+  seoSkill,
+  leadMagnetSkill,
+  influencerOutreachSkill,
+} from "./skills/new-skills.js";
 
 export const salesMarketingAgent: AgentDefinition = {
   id: "sales-marketing",
@@ -86,5 +91,8 @@ When producing any deliverable, consider:
     feedbackAnalyserSkill,
     schedulerSkill,
     documentationSkill,
+    seoSkill,
+    leadMagnetSkill,
+    influencerOutreachSkill,
   ],
 };

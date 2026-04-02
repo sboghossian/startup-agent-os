@@ -6,6 +6,8 @@ import { logger } from "./core/logger.js";
 export { Orchestrator } from "./core/orchestrator.js";
 export { AgentRegistry } from "./core/agent-registry.js";
 export { MemoryBus } from "./core/memory-bus.js";
+export { PipelineRunner } from "./core/pipeline-runner.js";
+export { PIPELINE_PHASES, allSteps, nextStep, getStepDefinition } from "./core/pipeline-definition.js";
 export { registerAllAgents } from "./agents/index.js";
 export { VoiceTerminal } from "./voice/terminal.js";
 export * from "./core/types.js";

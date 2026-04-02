@@ -13,6 +13,11 @@ import {
   websiteArchitectureSkill,
   mvpSkill,
 } from "./skills/design.js";
+import {
+  abTestSkill,
+  infrastructureSkill,
+  documentationSkill,
+} from "./skills/new-skills.js";
 
 export const productAgent: AgentDefinition = {
   id: "product",
@@ -47,5 +52,8 @@ When producing any deliverable, consider:
     assetManagerSkill,
     websiteArchitectureSkill,
     mvpSkill,
+    abTestSkill,
+    infrastructureSkill,
+    documentationSkill,
   ],
 };

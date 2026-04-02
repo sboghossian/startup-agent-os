@@ -6,6 +6,11 @@ import { icpPersonasSkill } from "./skills/icp-personas.js";
 import { positioningSkill } from "./skills/positioning.js";
 import { prdSkill } from "./skills/prd.js";
 import { solutionGtmSkill } from "./skills/solution-gtm.js";
+import { startupScoringSkill } from "./skills/startup-scoring.js";
+import { promptLibrarySkill } from "./skills/prompt-library.js";
+import { pitchDeckSkill } from "./skills/pitch-deck.js";
+import { swotAnalysisSkill } from "./skills/swot-analysis.js";
+import { roadmapSkill } from "./skills/roadmap.js";
 
 export const opsAgent: AgentDefinition = {
   id: "ops",
@@ -36,5 +41,10 @@ When producing any document, consider:
     positioningSkill,
     prdSkill,
     solutionGtmSkill,
+    startupScoringSkill,
+    promptLibrarySkill,
+    pitchDeckSkill,
+    swotAnalysisSkill,
+    roadmapSkill,
   ],
 };

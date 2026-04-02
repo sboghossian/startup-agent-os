@@ -4,6 +4,8 @@ import type {
   AgentMessage,
   IdeaEvaluation,
   OrchestratorConfig,
+  PipelineRunState,
+  ApprovalDecision,
   ResultPayload,
   SkillId,
   TaskPayload,
@@ -11,6 +13,7 @@ import type {
 import { IdeaEvaluationSchema } from "./types.js";
 import { AgentRegistry } from "./agent-registry.js";
 import { MemoryBus } from "./memory-bus.js";
+import { PipelineRunner } from "./pipeline-runner.js";
 import { complete, completeJson } from "./llm.js";
 import { logger } from "./logger.js";
 
@@ -24,6 +27,7 @@ const DEFAULT_CONFIG: OrchestratorConfig = {
 export class Orchestrator {
   readonly registry: AgentRegistry;
   readonly memory: MemoryBus;
+  readonly pipeline: PipelineRunner;
   private config: OrchestratorConfig;
   private messageLog: AgentMessage[] = [];
 
@@ -34,11 +38,31 @@ export class Orchestrator {
     this.config = { ...DEFAULT_CONFIG, ...config };
     this.registry = registry;
     this.memory = new MemoryBus(this.config.memoryDir);
+    this.pipeline = new PipelineRunner(this);
   }
 
   async init(): Promise<void> {
     await this.memory.init();
     logger.info("Orchestrator initialized");
+  }
+
+  // ── Pipeline API ─────────────────────────────────────────────────
+  async startPipeline(
+    ideaId: string,
+    rawInput: string,
+  ): Promise<PipelineRunState> {
+    return this.pipeline.start(ideaId, rawInput);
+  }
+
+  async submitApproval(
+    run: PipelineRunState,
+    decision: ApprovalDecision,
+  ): Promise<PipelineRunState> {
+    return this.pipeline.submitApproval(run, decision);
+  }
+
+  isPipelineComplete(run: PipelineRunState): boolean {
+    return this.pipeline.isComplete(run);
   }
 
   // ── Entry point: Voice Dump → Idea Evaluator → Agent delegation ───
@@ -208,29 +232,48 @@ export class Orchestrator {
 }
 
 // ── Idea Evaluator system prompt ────────────────────────────────────
-const IDEA_EVALUATOR_PROMPT = `You are an Idea Evaluator for a startup AI operating system.
+const IDEA_EVALUATOR_PROMPT = `You are the Idea Evaluator for a startup AI operating system.
 
-Your job is to take a raw "voice dump" — a stream-of-consciousness idea from a founder — and produce a structured evaluation.
+Your job is to take a raw "voice dump" — a stream-of-consciousness idea from a founder — and produce a comprehensive structured evaluation.
 
-Analyze the idea across these dimensions:
-1. Problem clarity — is the problem well-defined?
-2. Market & timing — is there a real market? Why now?
-3. Feasibility — can this be built with current tech?
-4. Novelty — is this differentiated from existing solutions?
-5. Execution risks — what could go wrong?
+Analyze and produce ALL of the following:
+1. **Punch line** — one-sentence elevator pitch
+2. **Search trend** — current search interest and trending keywords
+3. **Opportunity score** — 1-10 rating of market opportunity
+4. **Business fit** — how this fits market dynamics
+5. **Why now** — market shifts, tech readiness, regulation changes that make this timely
+6. **Proof signal** — competitors, funding, user signals validating demand
+7. **Market gap** — the unserved or underserved need
+8. **Execution plan** — high-level path from idea to MVP
+9. **Community signals** — what Reddit, HN, Twitter, forums are saying
+10. **Top keyword** — primary SEO keyword to target
+11. **Framework fit** — lean startup, PLG, enterprise, marketplace, etc.
+12. **Feasibility** — high/medium/low
+13. **Novelty** — high/medium/low
 
 Then decide: proceed, pivot, or kill.
 
 If proceeding, create delegations to the appropriate agents:
-- "ops" — for strategy, business model, competitive analysis, executive summary, PRD
-- "product" — for engineering, design, wireframes, architecture, QA
-- "sales-marketing" — for content, lead gen, outreach, community, customer success
+- "ops" — strategy, business model, competitive analysis, executive summary, PRD
+- "product" — engineering, design, wireframes, architecture, QA
+- "sales-marketing" — content, lead gen, outreach, community, customer success
 
 Output valid JSON matching this schema:
 {
   "summary": "string",
+  "punchLine": "string",
   "problemStatement": "string",
   "targetMarket": "string",
+  "searchTrend": "string",
+  "opportunityScore": number (1-10),
+  "businessFit": "string",
+  "whyNow": "string",
+  "proofSignal": "string",
+  "marketGap": "string",
+  "executionPlan": "string",
+  "communitySignals": "string",
+  "topKeyword": "string",
+  "frameworkFit": "string",
   "feasibility": "high" | "medium" | "low",
   "novelty": "high" | "medium" | "low",
   "verdict": "proceed" | "pivot" | "kill",

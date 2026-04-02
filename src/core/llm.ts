@@ -5,8 +5,17 @@ let client: Anthropic | null = null;
 
 export function getClient(): Anthropic {
   if (!client) {
-    client = new Anthropic();
-    logger.info("Anthropic client initialized");
+    const openRouterKey = process.env["OPENROUTER_API_KEY"];
+    if (openRouterKey) {
+      client = new Anthropic({
+        apiKey: openRouterKey,
+        baseURL: "https://openrouter.ai/api/v1",
+      });
+      logger.info("Using OpenRouter API");
+    } else {
+      client = new Anthropic();
+      logger.info("Using Anthropic API");
+    }
   }
   return client;
 }
